@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo Galleries — Amalfi Coast &amp; South of France</title>
+<style>
+  :root{
+    --ink:#2b2320; --paper:#fbf6ee; --sun:#e8a13a; --sea:#2f7d8f;
+    --terra:#c9603f; --plum:#7d5a6e; --card:#fff; --shadow:0 8px 26px rgba(60,40,20,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",Avenir,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.5}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+  header{padding:40px 0 20px;text-align:center;
+    background:radial-gradient(1200px 300px at 50% -60px,rgba(232,161,58,.18),transparent),
+               radial-gradient(1000px 260px at 50% 120%,rgba(47,125,143,.14),transparent)}
+  .kicker{letter-spacing:.28em;text-transform:uppercase;font-size:.72rem;color:var(--terra);font-weight:700}
+  h1{font-size:2.3rem;margin:.3em 0 .2em;font-weight:800}
+  .sub{max-width:720px;margin:.3em auto 0;color:#6a5f56}
+
+  .tabs{position:sticky;top:0;z-index:30;background:rgba(251,246,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid #eee1cf;margin-top:20px}
+  .tabs .wrap{display:flex;gap:8px;justify-content:center;padding:10px 20px;flex-wrap:wrap}
+  .tab{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:.95rem;padding:9px 18px;border-radius:999px;background:transparent;color:#8a7c6f}
+  .tab.active[data-r="amalfi"]{background:linear-gradient(135deg,var(--sea),#3f9bb0);color:#fff;box-shadow:var(--shadow)}
+  .tab.active[data-r="france"]{background:linear-gradient(135deg,var(--plum),#a06b8a);color:#fff;box-shadow:var(--shadow)}
+
+  .chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:12px 0 2px}
+  .chip{cursor:pointer;font-size:.8rem;font-weight:600;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid #eaddcb;color:#6a5f56;box-shadow:0 2px 8px rgba(60,40,20,.06)}
+  .chip:hover{border-color:var(--sun)}
+
+  .region{display:none}
+  .region.show{display:block}
+  .region-intro{text-align:center;max-width:760px;margin:6px auto 6px;color:#6a5f56;padding:0 10px}
+
+  .spot{padding:26px 0 8px;scroll-margin-top:120px}
+  .spot h2{font-size:1.5rem;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .spot h2 .cnt{font-size:.8rem;font-weight:600;color:#a1917f}
+  .spot p.d{color:#6a5f56;margin:4px 0 14px;font-size:.95rem;max-width:820px}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .thumb{border:0;padding:0;cursor:pointer;background:#e7d9c3;border-radius:12px;overflow:hidden;aspect-ratio:4/3;box-shadow:var(--shadow);position:relative}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s;opacity:0}
+  .thumb img.ok{opacity:1}
+  .thumb:hover img{transform:scale(1.07)}
+  .thumb .zoom{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.5);color:#fff;font-size:.7rem;padding:3px 7px;border-radius:999px;opacity:0;transition:.2s}
+  .thumb:hover .zoom{opacity:1}
+  .divider{height:1px;background:#eee1cf;margin-top:22px}
+
+  /* Lightbox */
+  .lb{position:fixed;inset:0;z-index:100;background:rgba(20,14,10,.92);display:none;align-items:center;justify-content:center;flex-direction:column}
+  .lb.show{display:flex}
+  .lb img{max-width:92vw;max-height:82vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .lb .cap{color:#f4ead9;margin-top:14px;font-size:.95rem;text-align:center;padding:0 16px}
+  .lb .cap a{color:#f0c98a}
+  .lb button{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;cursor:pointer;font-size:1.6rem;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .lb button:hover{background:rgba(255,255,255,.28)}
+  .lb .prev{left:3%}.lb .next{right:3%}.lb .close{top:4%;right:4%;width:44px;height:44px;font-size:1.3rem}
+  @media(max-width:600px){.lb .prev{left:2%}.lb .next{right:2%}.lb button{width:44px;height:44px}}
+  /* Responsive tuning */
+  @media(max-width:760px){
+    .wrap{padding:0 14px}
+    h1{font-size:1.85rem}
+    header{padding:30px 0 16px}
+    .sub{font-size:.92rem}
+    .spot h2{font-size:1.28rem}
+    .spot p.d{font-size:.9rem}
+    .thumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+    .tab{padding:8px 14px;font-size:.9rem}
+  }
+  @media(max-width:430px){
+    h1{font-size:1.6rem}
+    .thumbs{grid-template-columns:repeat(2,1fr);gap:8px}
+    .chip{font-size:.75rem;padding:5px 10px}
+    .lb .cap{font-size:.85rem}
+  }
+  @media(hover:none){ .thumb .zoom{opacity:1} }
+  footer{text-align:center;padding:36px 20px 60px;color:#9a8d7f;font-size:.8rem}
+  footer a{color:var(--sea)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Photo Galleries · Family Trip · April 2027</div>
+    <h1>Amalfi Coast &amp; South of France</h1>
+    <p class="sub">10–15 photos for each of the 16 places from the shortlist — the villages and their highlights. Tap any photo to enlarge; use the chips to jump around.</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="wrap">
+    <button class="tab active" data-r="amalfi" onclick="showRegion('amalfi')">🇮🇹 Amalfi Coast</button>
+    <button class="tab" data-r="france" onclick="showRegion('france')">🇫🇷 South of France</button>
+  </div>
+  <div class="wrap"><div class="chips" id="chips"></div></div>
+</div>
+
+<div class="wrap">
+  <section class="region show" id="region-amalfi">
+    <p class="region-intro" id="intro-amalfi"></p>
+    <div id="spots-amalfi"></div>
+  </section>
+  <section class="region" id="region-france">
+    <p class="region-intro" id="intro-france"></p>
+    <div id="spots-france"></div>
+  </section>
+</div>
+
+<div class="lb" id="lb">
+  <button class="close" onclick="closeLb()" aria-label="Close">✕</button>
+  <button class="prev" onclick="step(-1)" aria-label="Previous">‹</button>
+  <img id="lb-img" src="" alt="">
+  <button class="next" onclick="step(1)" aria-label="Next">›</button>
+  <div class="cap" id="lb-cap"></div>
+</div>
+
+<footer>
+  Photos via <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (freely licensed) — click a photo, then its caption link, for the source page &amp; credit. Built for Chris's "Where in Europe" planning.
+</footer>
+
+<script>
+const FP="https://commons.wikimedia.org/wiki/Special:FilePath/";
+const thumb=f=>FP+encodeURIComponent(f)+"?width=500";
+const full =f=>FP+encodeURIComponent(f)+"?width=1600";
+const filePage=f=>"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(f.replace(/ /g,"_"));
+
+const REGIONS={
+ amalfi:{ intro:"Pastel cliff-villages, boat rides to sea caves, gardens to run through — and the home of pizza, pasta and lemon-everything.",
+  spots:[
+   {id:"positano",name:"Positano",desc:"The pastel 'vertical village' cascading to the sea — boats from Spiaggia Grande, hidden stairways, lemon gelato.",
+    imgs:["Positano Sunset.JPG","Amalfi Coast from Positano.jpg","Positano (Italy) 01.jpg","Positano (Italy) 02.jpg","Positano (Italy) 03.jpg","Positano (Italy) 04.jpg","Positano (1).jpg","Positano (baie de Naples).jpg","Boat in Positano (41158688450).jpg","Positano (NA), 2013. (9708368591).jpg","Positano - 7280.jpg","Positano - Chiesa di Santa Maria delle Grazie - 2023-09-14 10-25-11 001.jpg","84017 Positano, Province of Salerno, Italy - panoramio (1).jpg","84017 Arienzo SA, Italy - panoramio (1).jpg","Lightning over Positano, Amalfi Coast, Italy.jpg"]},
+   {id:"ravello",name:"Ravello",desc:"A garden village in the clouds — the winding paths, towers and fountains of Villa Rufolo &amp; Villa Cimbrone, high above the coast.",
+    imgs:["Ravello Villa Rufolo.JPG","Escenario de Villa Rufolo.jpg","Cimbrone (28568087355).jpg","Center of Ravello Italy.JPG","Costiera Amalfitana, Ravello.jpg","Costa Amalfitana vista de Ravello (9704413332).jpg","Côte amalfitaine Ravello (15).jpg","Amalfi Coast town of Ravello IMG 9817.JPG","Amalfi Coast town of Ravello IMG 9818.JPG","Hotel Rufolo - panoramio.jpg","Italie Cote Amalfitaine Ravello Eglise - panoramio.jpg","84010 Ravello, Province of Salerno, Italy - panoramio.jpg","Campidoglio frazione di Scala (SA), 2009, Sul sentiero Giustino Fortunato- vista su Ravello. (22409335495).jpg"]},
+   {id:"amalfi",name:"Amalfi Town",desc:"Whitewashed alleys beneath a striped cathedral — the Paper Museum, a seafront playground, and the underwater nativity.",
+    imgs:["Catedral de San Andrés. Duomo de Amalfi..JPG","Amalfi 01.jpg","Amalfi (25113359966).jpg","Amalfi (48742897907).jpg","Amalfi (SA) Campania - Italia.jpg","Amalfi - Compania.jpg","Amalfi - 7462.jpg","Amalfi - panoramio (11).jpg","Amalfi - panoramio (14).jpg","Amalfi - panoramio - Itto Ogami.jpg","Amalfi - Wind Star.JPG","016 Amalfi Day 2 (1534487336).jpg","20050128 1519 sea seen from the amalfi coast.JPG","Amalfi Coast (Italy, October 2020) - 73 (50557616528).jpg"]},
+   {id:"atrani",name:"Atrani",desc:"The smallest town in Italy — one sleepy arcaded piazza, a little beach, and a maze of arches, a two-minute walk from Amalfi.",
+    imgs:["Atrani on the Amalfi Coast.jpg","Atrani by sea.jpg","Atrani (Italy).jpg","Atrani (SA).JPG","Atrani (1).jpg","Atrani (Costiera Amalfitana, 23-8-2011).jpg","Atrani - 3 (9704555252).jpg","Atrani - Comune di Atrani - 2023-09-22 09-49-22 001.jpg","Atrani - Comune di Atrani 002.jpg","Atrani - Comune di Atrani 003.jpg","Atrani - Santa Maria Maddalena.jpg","Atrani - panoramio (1).jpg","Atrani - panoramio (10).jpg"]},
+   {id:"minori",name:"Minori",desc:"Flat, sandy and relaxed — the historic pasta town, with a gentle beach and gelato promenade.",
+    imgs:["Minori.jpg","Minori view.jpg","Minori Amalfi coast.jpg","Minori Amalfi coast 0.jpg","Amalfi coast at Minori.jpg","Baie de Minori.jpg","Minori desde el mar.JPG","Minori from Ravello.jpg","Campanile Annunziata (Minori).jpg","Minori Juni 2023.jpg","Minori Juni 2023 1.jpg","Minori Juni 2023 10.jpg","Minori, beach - panoramio.jpg","Minori, boats - panoramio.jpg"]},
+   {id:"sorrento",name:"Sorrento",desc:"The lively, lemon-scented family base — pizza-making classes, lemon groves, and boats to Capri.",
+    imgs:["Overview of the port of Sorrento from atop the cliffs at Via Luigi de Maio, 2010.jpg","Harbour - Sorrento.jpg","Marina Grande Sorrento.jpg","Marina Grande, Sorrento.jpg","Marina Grande - panoramio.jpg","Panorama di Marina Grande - Sorrento.jpg","Coast of Sorrento - panoramio - Colin W.jpg","Monte Faito vista panoramica di Sorrento (foto di Peppe Pepe di Angri) - panoramio.jpg","IT-72 - Sorrento - Italy (4890778376).jpg","IT-72 - Sorrento - Italy (4890779810).jpg","City walls - Via Antonio Sersale, Sorrento - Il bastione di Parsano (7538373640).jpg","City walls - Via Antonio Sersale, Sorrento - Il bastione di Parsano - steps (7538398864).jpg","PartenzaSorrento.jpg"]},
+   {id:"capri",name:"Capri",desc:"A short ferry hop to an island of sea-stacks and grottoes — the Faraglioni arch and the Monte Solaro chairlift.",
+    imgs:["CapriFaraglioni.JPG","Beautiful view of Capri.JPG","A marvel island , Capri.jpg","Capri island - Campania - Italy - July 12th 2013 - 21.jpg","Isla de Capri.jpg","Capri (1).JPG","Capri (26935585726).jpg","Capri (Italien) 13.jpg","Capri (Italien) 10; Grotta Bianca.jpg","Capri (Italien) 15; Villa Malaparte.jpg","Anacapri (43294926921).jpg"]},
+   {id:"pompeii",name:"Pompeii",desc:"A whole Roman city stopped mid-day by Vesuvius — run the ancient streets and spot chariot ruts and mosaics.",
+    imgs:["Pompeii Forum and Vesuvius (24124047176).jpg","PompeiVue Générale.JPG","Ancient Pompeii (LHS), Modern Pompeii (RHS) and Vesuvius (Centre) (52786653083).jpg","Pompei (28458234563).jpg","Pompei (28787387790).jpg","Pompeii (4094772484).jpg","Pompeii BW 2013-05-13 10-00-50 DxO.jpg","Pompeja summer 2012 01.JPG","Pompéi les places et les rues.jpg","Nunceria gate 1000661.jpg","Pompei - panoramio (12).jpg","Pompei - panoramio (23).jpg","Pompei - panoramio - Colin W (4).jpg"]}
+  ]},
+ france:{ intro:"Storybook stone villages, a wild delta of flamingos and white horses, Roman giants to climb, and slow market-and-picnic days near your St-Rémy base.",
+  spots:[
+   {id:"stremy",name:"St-Rémy-de-Provence",desc:"Your likely home base — carousel and market in town, with the Roman ruins of Glanum right next door.",
+    imgs:["St-remy-de-provence vue.JPG","Saint Rémy de Provence 3739 (28300520834).jpg","Saint-Remy-de-Provence - panoramio - marek7400 (2).jpg","Dame de Saint Rémy de Provence.jpg","Défilé près de Saint Rémy de Provence.JPG","Mobeye-ÉtéDesVilles-Saint-Rémy-de-Provence-112.jpg","20210820 GlanumPano.jpg","Glanum (14615760510).jpg","Glanum entrée sud.jpg","Glanum Curia Street Market.jpg","Fresco at Glanum.jpg","Glanum - panoramio (2).jpg","Bouches-Du-Rhone Saint-Remy-De-Provence Glanum Forum 071993 - panoramio.jpg"]},
+   {id:"lesbaux",name:"Les Baux-de-Provence",desc:"A clifftop fortress village — fire trebuchets at the château, then the Carrières de Lumières immersive light show.",
+    imgs:["Les Baux de Provence Chateau 01.JPG","Château des Baux-de-Provence - Vue du Village 01.jpg","Château des Baux-de-Provence - Vue du Village 02.jpg","0 Les Baux-de-Provence - Le château.jpg","0 Les Baux-de-Provence - Ruines château - Alpilles.jpg","0 Les Baux-de-Provence - Rue du Trencat - Château-fort.jpg","0 Les Baux-de-Provence - Meurtriète du château.jpg","0 Les Baux-de-Provence (2).jpg","11 Rue du Trencat, Les Baux-de-Provence.jpg","120611-Les-Baux-09.jpg","140606 Les-Baux-02.jpg"]},
+   {id:"gordes",name:"Gordes",desc:"A storybook stone village stacked up a hillside — endless stairways, secret corners, and a playground at the bottom.",
+    imgs:["Gordes Vaucluse France Luc Viatour.JPG","1 gordes pano 2016.jpg","Geordes panorama 2 - panoramio.jpg","France PACA 84 Gordes 01.jpg","20140705 Gordes.jpg","12-06-13 Gordes-01.JPG","84220 Gordes, France - panoramio.jpg","Gordes (2).jpg","Gordes (5836903609).jpg","Gordes - Bruegel's Tower of Babel - panoramio.jpg","Ballooning.Gordes - panoramio.jpg"]},
+   {id:"roussillon",name:"Roussillon",desc:"A village built from blazing red-orange ochre, ringed by mini-canyon cliffs — hike the Ochre Trail like gold-rush explorers.",
+    imgs:["Roussillon (Vaucluse).JPG","Roussillon - ochre cliff (5845988681).jpg","Roussillon (5843673962).jpg","Roussillon (5843684882).jpg","0 Roussillon, une rue du village (1).jpg","0 Roussillon, Arcade médiévale.jpg","Roussillon - Place Camille Mathieu (5848473057).jpg","Roussillon - Clock Tower and lantern (5846502698).jpg","Roussillon - bell (5845940671).jpg","Roussillon - old walls (5848526555).jpg","BaL - Roussillon.jpg"]},
+   {id:"lisle",name:"L'Isle-sur-la-Sorgue",desc:"The 'Venice of Provence' — mossy waterwheels, clear river channels, and a famous antiques market.",
+    imgs:["L'Isle sur la Sorgue - Marché 1.JPG","Isle sur la Sorgue - Roue 1.jpg","Isle sur la Sorgue - Roue 2.jpg","ISLE-sur-la-SORGUE roue-a-aube.jpg","L'Isle sur la Sorgue - roue David.jpg","Detail Wasserrad in L’Isle-sur-la-Sorgue 10.06.2007.JPG","Isle sur la Sorgue.jpg","Isle sorgue (74098).jpg","Isle sorgue (86884).jpg","IsleSurSorgue11.jpg","IsleSurSorgue12.jpg","L Isle-sur-la-Sorgue 20150829 06.jpg","L Isle-sur-la-Sorgue 20150829 27.jpg"]},
+   {id:"pontdugard",name:"Pont du Gard",desc:"A colossal three-tiered Roman aqueduct over a river — canoe right under the arches, then the hands-on museum.",
+    imgs:["Pont du Gard BLS.jpg","Pont Du Gard From River.JPG","0 Pont du Gard (1).jpg","0 Pont du Gard (2).jpg","1011 Pont du Gard Photo by Giles Laurent.jpg","1012 Pont du Gard Photo by Giles Laurent.jpg","Grand Site du Pont du Gard.jpg","IMG 1599 - Pont du Gard.jpg","30210 Vers-Pont-du-Gard, France - panoramio (3).jpg","Crowded river beach downstream of Pont du Gard in summer, Remoulins, 2012.jpg"]},
+   {id:"arles",name:"Arles",desc:"Van Gogh's town with a living Roman arena — climb the amphitheatre, roam the squares; gateway to the Camargue.",
+    imgs:["Arenes arles.JPG","Amphithéâtre d'Arles.jpg","Amphithéâtre (Arles).jpg","Amphitheatre arles sud-est.jpg","0 Arches des arènes d'Arles vues de l'intérieurs.jpg","0 Arènes d'Arles - église N-D-de-la-Major.jpg","12 PAC - Bouches-du-Rhône - Arles - Amfitheater (2013-05-15 15-41-28).jpg","Panorama de la place de la Major (Arles).jpg","View of a church in Arles.jpg","Arles20.jpg","ArlesSilhouette.JPG","Arles 240DSC 0123 (49810087517).jpg","Arles Alyscamps 02.jpg"]},
+   {id:"camargue",name:"The Camargue",desc:"Europe's wild delta — boardwalks past thousands of pink flamingos (April is breeding season!) and herds of white horses.",
+    imgs:["Flamants roses en Camargue.jpg","001 Greater flamingo in flight in the Camargue Photo by Giles Laurent.jpg","003 Greater flamingo close-up in the Camargue Photo by Giles Laurent.jpg","004 Greater flamingos walking in the Camargue during mating season Photo by Giles Laurent.jpg","015 Greater flamingo in flight in the Camargue during golden hour Photo by Giles Laurent.jpg","BH5U2033 chevaux de Camargue dans les marais, menés par les manadiers.jpg","3 horses on pasture.JPG","067F Camargue (15659955497).jpg","Escalassoun Cabane de gardian Pont de Rousty.jpg","Paysage Camarguais 1.jpg","Salins de Camargue.jpg"]}
+  ]}
+};
+
+let LB={imgs:[],i:0};
+
+function buildRegion(key){
+  const R=REGIONS[key];
+  document.getElementById("intro-"+key).textContent=R.intro;
+  const host=document.getElementById("spots-"+key);
+  R.spots.forEach((s,si)=>{
+    const sec=document.createElement("section");
+    sec.className="spot"; sec.id="spot-"+s.id;
+    sec.innerHTML='<h2>'+s.name+' <span class="cnt">'+s.imgs.length+' photos</span></h2><p class="d">'+s.desc+'</p>';
+    const grid=document.createElement("div"); grid.className="thumbs";
+    s.imgs.forEach((f,idx)=>{
+      const b=document.createElement("button"); b.className="thumb";
+      const im=document.createElement("img"); im.loading="lazy"; im.alt=s.name;
+      im.onload=()=>im.classList.add("ok");
+      im.onerror=()=>{b.style.display="none";};
+      im.src=thumb(f);
+      const z=document.createElement("span"); z.className="zoom"; z.textContent="⤢";
+      b.appendChild(im); b.appendChild(z);
+      b.onclick=()=>openLb(s.name,s.imgs,idx);
+      grid.appendChild(b);
+    });
+    sec.appendChild(grid);
+    if(si<R.spots.length-1){const dv=document.createElement("div");dv.className="divider";sec.appendChild(dv);}
+    host.appendChild(sec);
+  });
+}
+buildRegion("amalfi"); buildRegion("france");
+
+function buildChips(key){
+  const el=document.getElementById("chips"); el.innerHTML="";
+  REGIONS[key].spots.forEach(s=>{
+    const c=document.createElement("span"); c.className="chip"; c.textContent=s.name;
+    c.onclick=()=>document.getElementById("spot-"+s.id).scrollIntoView({behavior:"smooth",block:"start"});
+    el.appendChild(c);
+  });
+}
+buildChips("amalfi");
+
+function showRegion(r){
+  document.querySelectorAll(".region").forEach(s=>s.classList.toggle("show",s.id==="region-"+r));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.r===r));
+  buildChips(r);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function openLb(name,imgs,i){
+  LB={name,imgs,i};
+  document.getElementById("lb").classList.add("show");
+  render();
+}
+function render(){
+  const f=LB.imgs[LB.i];
+  document.getElementById("lb-img").src=full(f);
+  document.getElementById("lb-cap").innerHTML=LB.name+" &nbsp;·&nbsp; "+(LB.i+1)+" / "+LB.imgs.length+
+    ' &nbsp;·&nbsp; <a href="'+filePage(f)+'" target="_blank" rel="noopener">source &amp; credit ↗</a>';
+}
+function step(d){LB.i=(LB.i+d+LB.imgs.length)%LB.imgs.length;render();}
+function closeLb(){document.getElementById("lb").classList.remove("show");}
+document.getElementById("lb").addEventListener("click",e=>{if(e.target.id==="lb")closeLb();});
+document.addEventListener("keydown",e=>{
+  if(!document.getElementById("lb").classList.contains("show"))return;
+  if(e.key==="Escape")closeLb(); else if(e.key==="ArrowRight")step(1); else if(e.key==="ArrowLeft")step(-1);
+});
+</script>
+</body>
+</html>
